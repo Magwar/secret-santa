@@ -8,7 +8,10 @@ export default function App() {
   const [participants, setParticipants] = useLocalStorage("participants", []);
   const [assigned, setAssigned] = useLocalStorage("assigned", []);
 
-  const addParticipant = (p) => setParticipants([...participants, p]);
+  const addParticipant = (p) => {
+    setParticipants([...participants, p]);
+    setAssigned([]); // reset assignments when list changes
+  };
   const deleteParticipant = (id) => {
     setParticipants(participants.filter((p) => p.id !== id));
     setAssigned([]); // reset assignments when list changes
