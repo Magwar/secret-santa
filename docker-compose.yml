@@ -1,0 +1,9 @@
+services:
+  # Project-prefixed because all Dokploy stacks share one Docker network
+  secret-santa-web:
+    image: ghcr.io/magwar/secret-santa-web:latest
+    pull_policy: always
+    container_name: secret-santa-web
+    restart: unless-stopped
+    expose:
+      - "80"
