@@ -1,21 +1,53 @@
 const familyKey = (p) => p.family.trim().toLowerCase();
 
+function shuffle(items) {
+  const a = [...items];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// Randomised bipartite matching: when a giver has no free receiver, earlier
+// picks are moved to make room. Returns null only if no valid assignment exists.
 export function assignSanta(participants) {
-  const givers = [...participants];
-  const receivers = [...participants];
-  const result = [];
+  const giverOf = new Map(); // receiver -> giver
+  const options = new Map(
+    participants.map((giver) => [
+      giver,
+      shuffle(
+        participants.filter(
+          (r) => r.id !== giver.id && familyKey(r) !== familyKey(giver)
+        )
+      ),
+    ])
+  );
 
-  for (let giver of givers) {
-    const possible = receivers.filter(
-      (r) => familyKey(r) !== familyKey(giver) && r.id !== giver.id
-    );
+  const findReceiver = (giver, tried) => {
+    const free = options.get(giver).find((r) => !giverOf.has(r));
+    if (free) {
+      giverOf.set(free, giver);
+      return true;
+    }
+    for (const receiver of options.get(giver)) {
+      if (tried.has(receiver)) continue;
+      tried.add(receiver);
+      if (findReceiver(giverOf.get(receiver), tried)) {
+        giverOf.set(receiver, giver);
+        return true;
+      }
+    }
+    return false;
+  };
 
-    if (possible.length === 0) return null; // failed, need to retry
-
-    const chosen = possible[Math.floor(Math.random() * possible.length)];
-    result.push({ giver: giver.name, receiver: chosen.name });
-    receivers.splice(receivers.indexOf(chosen), 1);
+  for (const giver of shuffle(participants)) {
+    if (!findReceiver(giver, new Set())) return null;
   }
 
-  return result;
+  const receiverOf = new Map([...giverOf].map(([r, g]) => [g, r]));
+  return participants.map((giver) => ({
+    giver: giver.name,
+    receiver: receiverOf.get(giver).name,
+  }));
 }

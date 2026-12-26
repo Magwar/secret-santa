@@ -7,11 +7,7 @@ export default function AssignButton({ participants, onAssign }) {
       return;
     }
 
-    let result = null;
-    for (let i = 0; i < 5; i++) {
-      result = assignSanta(participants);
-      if (result) break;
-    }
+    const result = assignSanta(participants);
 
     if (!result)
       alert("Couldn't assign without family overlaps, try adding more people.");
