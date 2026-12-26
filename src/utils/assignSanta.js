@@ -1,3 +1,5 @@
+const familyKey = (p) => p.family.trim().toLowerCase();
+
 export function assignSanta(participants) {
   const givers = [...participants];
   const receivers = [...participants];
@@ -5,7 +7,7 @@ export function assignSanta(participants) {
 
   for (let giver of givers) {
     const possible = receivers.filter(
-      (r) => r.family !== giver.family && r.id !== giver.id
+      (r) => familyKey(r) !== familyKey(giver) && r.id !== giver.id
     );
 
     if (possible.length === 0) return null; // failed, need to retry
